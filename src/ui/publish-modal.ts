@@ -9,7 +9,7 @@ const SEVERITY_ICON = {
 	info: 'info',
 } as const;
 
-type Kind = 'press' | 'market' | 'bio' | 'gallery';
+type Kind = 'press' | 'market' | 'prime' | 'bio' | 'gallery';
 
 /**
  * Un tipo de contenido, en un sitio. Antes esto eran tres ternarios anidados
@@ -43,6 +43,14 @@ const KINDS: Record<Kind, KindSpec> = {
 			target instanceof TFile
 				? service.publishMarketFile(target)
 				: service.publishMarketFolder(target),
+	},
+	prime: {
+		label: 'Prime',
+		dryRun: (service, target) => service.dryRunPrime(target),
+		publish: (service, target) =>
+			target instanceof TFile
+				? service.publishPrimeFile(target)
+				: service.publishPrimeFolder(target),
 	},
 	bio: {
 		label: 'Bio',

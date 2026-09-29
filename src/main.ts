@@ -92,7 +92,7 @@ export default class SentilisPlugin extends Plugin {
 					const submenu = (item as MenuItemWithSubmenu).setSubmenu();
 
 					const openPublish = (
-						kind: "press" | "market" | "bio" | "gallery",
+						kind: "press" | "market" | "prime" | "bio" | "gallery",
 					) => {
 						if (
 							!(file instanceof TFile && file.extension === "md") &&
@@ -122,6 +122,13 @@ export default class SentilisPlugin extends Plugin {
 							.setTitle(this.t("publish.market"))
 							.setIcon("shopping-bag")
 							.onClick(() => openPublish("market"));
+					});
+
+					submenu.addItem((subItem) => {
+						subItem
+							.setTitle(this.t("publish.prime"))
+							.setIcon("crown")
+							.onClick(() => openPublish("prime"));
 					});
 
 					submenu.addItem((subItem) => {

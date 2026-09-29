@@ -117,6 +117,8 @@ export const translations = {
 
 			gallery: 'Publish to Gallery',
 
+			prime: 'Publish to Prime',
+
 			offline: 'Cannot publish while offline',
 
 			marketMissingName:
@@ -145,6 +147,12 @@ export const translations = {
 
 			galleryDeleted:
 				'Gallery entry taken down',
+
+			primeDeleted:
+				'Plan removed from the catalogue. Live subscriptions keep renewing.',
+
+			primeNotSelling:
+				'Published, but nobody can subscribe yet: check Stripe in Settings → Integrations.',
 		},
 
 		sidebar: {
@@ -156,6 +164,8 @@ export const translations = {
 
 			noGalleries:
 				'Nothing hanging yet',
+
+			noPrime: 'No prime plans yet',
 
 			recentPress:
 				'Recent Press',
@@ -174,6 +184,34 @@ export const translations = {
 				openLink: 'Open Link',
 				delete: 'Delete',
 			}
+		},
+
+		primeModal: {
+			title: 'Prime Plan Details',
+
+			loading: 'Loading...',
+
+			noProfile: 'No active profile',
+
+			slug: 'Slug',
+
+			status: 'Status',
+
+			visibility: 'Visibility',
+
+			price: 'Price',
+
+			interval: 'Billed',
+
+			subscribers: 'Subscribers',
+
+			category: 'Category',
+
+			notSelling: 'Not selling',
+
+			error: 'Unknown error',
+
+			createdAt: 'Created At',
 		},
 
 		galleryModal: {
@@ -398,6 +436,8 @@ export const translations = {
 
 			gallery: 'Publicar en Galería',
 
+			prime: 'Publicar en Prime',
+
 			offline: 'No puedes publicar sin conexión',
 			marketMissingName:
 				'Falta frontmatter: name',
@@ -425,6 +465,12 @@ export const translations = {
 
 			galleryDeleted:
 				'Obra descolgada',
+
+			primeDeleted:
+				'Plan retirado del catálogo. Quien ya está suscrito sigue pagando.',
+
+			primeNotSelling:
+				'Publicado, pero todavía nadie puede suscribirse: revisa Stripe en Ajustes → Integraciones.',
 		},
 
 		sidebar: {
@@ -438,6 +484,8 @@ export const translations = {
 
 			noGalleries:
 				'Todavía no hay obra colgada',
+
+			noPrime: 'Sin planes Prime',
 
 			recentPress:
 				'Publicaciones recientes',
@@ -457,6 +505,34 @@ export const translations = {
 				openLink: 'Abrir Enlace',
 				delete: 'Eliminar',
 			}
+		},
+
+		primeModal: {
+			title: 'Detalles del plan Prime',
+
+			loading: 'Cargando...',
+
+			noProfile: 'No hay un perfil activo',
+
+			slug: 'Slug',
+
+			status: 'Estado',
+
+			visibility: 'Visibilidad',
+
+			price: 'Precio',
+
+			interval: 'Se cobra',
+
+			subscribers: 'Suscriptores',
+
+			category: 'Categoría',
+
+			notSelling: 'No se vende',
+
+			error: 'Error desconocido',
+
+			createdAt: 'Creado',
 		},
 
 		galleryModal: {

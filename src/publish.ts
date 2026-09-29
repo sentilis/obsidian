@@ -31,6 +31,11 @@ import {
 	publishGallery,
 } from '@sentilis/sdk/gallery';
 
+import {
+	createPrime,
+	publishPrime,
+} from '@sentilis/sdk/prime';
+
 export type DryRunSeverity = 'error' | 'warning' | 'info';
 
 export interface DryRunIssue {
@@ -41,7 +46,7 @@ export interface DryRunIssue {
 
 export interface DryRunReport {
 	target: string;
-	kind: 'press' | 'market' | 'bio' | 'gallery';
+	kind: 'press' | 'market' | 'bio' | 'gallery' | 'prime';
 	summary: Array<{
 		label: string;
 		value: string;
@@ -249,10 +254,53 @@ export class PublishService {
 		return this.dryRun('gallery', target);
 	}
 
+	// ---------- Prime ----------
+
+	async publishPrimeFile(file: TFile): Promise<PublishResult> {
+		return this.publishPrimePath(file.path);
+	}
+
+	async publishPrimeFolder(folder: TFolder): Promise<PublishResult> {
+		return this.publishPrimePath(folder.path);
+	}
+
+	private async publishPrimePath(path: string): Promise<PublishResult> {
+		if (this.plugin.networkService.getStatus()) {
+			return { ok: false, error: this.plugin.t('publish.offline') };
+		}
+		const profile = this.plugin.getCurrentProfile();
+		if (!profile) {
+			return { ok: false, error: this.plugin.t('publish.noProfile') };
+		}
+
+		try {
+			const result = await createPrime(this.fs, path);
+			const response = await publishPrime(
+				new RestClient(profile.token),
+				this.fs,
+				result,
+			);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			// Publicar sale bien aunque Stripe no acepte el plan; sin este aviso
+			// el creador esperaría suscriptores que no pueden llegar.
+			if (response.data.billingError) {
+				new Notice(this.plugin.t('publish.primeNotSelling'));
+			}
+			return { ok: true, url: response.data.url };
+		} catch (error) {
+			console.error('[Sentilis] publish failed:', error);
+			return { ok: false, error: (error as Error)?.message ?? 'Unknown error' };
+		}
+	}
+
+	async dryRunPrime(target: TFile | TFolder): Promise<DryRunReport> {
+		return this.dryRun('prime', target);
+	}
+
 	// ---------- Dry run ----------
 
 	private async dryRun(
-		kind: 'press' | 'market' | 'bio' | 'gallery',
+		kind: 'press' | 'market' | 'bio' | 'gallery' | 'prime',
 		target: TFile | TFolder,
 	): Promise<DryRunReport> {
 		const path = this.targetPath(target);
@@ -311,6 +359,25 @@ export class PublishService {
 				}
 				if (metadata.attachment) {
 					summary.push({ label: 'Attachment', value: metadata.attachment });
+				}
+				for (const i of result.issues) {
+					issues.push(this.toDryRunIssue(i));
+				}
+			} else if (kind === 'prime') {
+				const result = await createPrime(this.fs, path, {
+					collectErrors: true,
+				});
+				const { metadata } = result.main;
+				summary.push({ label: 'Name', value: metadata.name });
+				summary.push({ label: 'Slug', value: metadata.slug });
+				summary.push({
+					label: 'Price',
+					value: `${metadata.price}${metadata.currency ? ' ' + metadata.currency : ''} / ${metadata.interval}`,
+				});
+				summary.push({ label: 'Status', value: metadata.status });
+				summary.push({ label: 'Visibility', value: metadata.visibility });
+				if (metadata.cover) {
+					summary.push({ label: 'Cover', value: metadata.cover });
 				}
 				for (const i of result.issues) {
 					issues.push(this.toDryRunIssue(i));
@@ -430,6 +497,23 @@ export class PublishService {
 			return false;
 		}
 		new Notice(this.plugin.t('publish.galleryDeleted'));
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		return true;
+	}
+
+	async deletePrime(id: string): Promise<boolean> {
+		const profile = this.requireProfile();
+		if (!profile) return false;
+		try {
+			await new RestClient(profile.token).removePrime(id);
+		} catch (error) {
+			new Notice(
+				`${this.plugin.t('publish.deleteFailed')}: ${(error as Error)?.message}`,
+			);
+			return false;
+		}
+		// Retirar no es cancelar: quien ya paga sigue pagando.
+		new Notice(this.plugin.t('publish.primeDeleted'));
 		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
 		return true;
 	}

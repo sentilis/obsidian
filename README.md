@@ -17,7 +17,7 @@
 
 ## Description
 
-The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your vault. Built on the Sentilis SDK, [`@sentilis/sdk`](https://www.npmjs.com/package/@sentilis/sdk), it lets you author, validate, and publish **Press** articles, **Market** products, and **Bio** profiles from your Markdown notes — without ever leaving Obsidian.
+The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your vault. Built on the Sentilis SDK, [`@sentilis/sdk`](https://www.npmjs.com/package/@sentilis/sdk), it lets you author, validate, and publish **Press** articles, **Market** products, **Prime** membership plans, **Gallery** works, and **Bio** profiles from your Markdown notes — without ever leaving Obsidian.
 
 > Looking for ready-made starting points? Browse the [Awesome Templates for Bio, Market & Press](https://sentilis.me/en/press/awesome-templates-bio-market-press-6a0b2e43550ca18de60a7d8a).
 
@@ -27,7 +27,7 @@ The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your
 
 ## Features
 
-- **Press, Market, Gallery, and Bio publishing** — push Markdown notes to Sentilis in one click.
+- **Press, Market, Prime, Gallery, and Bio publishing** — push Markdown notes to Sentilis in one click.
 - **Multi-profile support** — switch between Sentilis accounts on the fly.
 - **Obsidian-native assets** — `![[embeds]]`, standard Markdown images, frontmatter covers, and file attachments resolve automatically.
 
@@ -134,7 +134,39 @@ Sentilis → Publish to Market
 ```
 
 
-### 7. Publish Gallery
+### 7. Publish Prime
+
+A monthly membership plan. The body is the page a future subscriber reads
+before paying. A plan always has a price and a currency, it is billed every
+month, and it is either `public` or `private`.
+
+```md
+---
+name: Monthly Mentoring
+price: 29
+currency: USD
+category: Mentoring
+status: published
+visibility: public
+---
+
+One hour a month with me, on whatever you are building.
+```
+
+Right-click the file (or its folder, if it has an `attachments/` folder) and
+choose:
+
+```text
+Sentilis → Publish to Prime
+```
+
+Charging needs Stripe connected on your profile (**Settings → Integrations →
+Stripe**). Until then the plan is published but nobody can subscribe, and the
+plugin tells you so. Removing a plan does not cancel live subscriptions: to
+stop selling, publish it again with `status: archived`.
+
+
+### 8. Publish Gallery
 
 Hang images on your public profile. The images *are* the entry, not an
 illustration of it: a note without at least one image is rejected.

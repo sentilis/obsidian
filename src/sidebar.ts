@@ -12,6 +12,7 @@ import { SentilisPluginInterface } from './plugin';
 import { PressDetailModal } from './press/modal';
 
 import { ProductDetailModal } from './market/modal';
+import { PrimeDetailModal } from './prime/modal';
 
 import { BioDetailModal } from './bio/modal';
 import { GalleryDetailModal } from './gallery/modal';
@@ -31,6 +32,7 @@ export class SentilisSidebarView extends ItemView {
 	activeTab:
 		| 'press'
 		| 'market'
+		| 'prime'
 		| 'gallery'
 		| 'bio' = 'press';
 
@@ -134,6 +136,7 @@ export class SentilisSidebarView extends ItemView {
 		const TAB_LABELS = {
 			press: 'Press',
 			market: 'Market',
+			prime: 'Prime',
 			gallery: 'Gallery',
 			bio: 'Bio',
 		} as const;
@@ -188,6 +191,18 @@ export class SentilisSidebarView extends ItemView {
 				}`,
 			});
 
+		const primeTab =
+			tabsEl.createDiv({
+				text: 'Prime',
+
+				cls: `sentilis-tab ${
+					this.activeTab ===
+					'prime'
+						? 'is-active'
+						: ''
+				}`,
+			});
+
 		const galleryTab =
 			tabsEl.createDiv({
 				text: 'Gallery',
@@ -227,6 +242,16 @@ export class SentilisSidebarView extends ItemView {
 			() => {
 				this.activeTab =
 					'market';
+
+				void this.render();
+			}
+		);
+
+		primeTab.addEventListener(
+			'click',
+			() => {
+				this.activeTab =
+					'prime';
 
 				void this.render();
 			}
@@ -289,6 +314,9 @@ export class SentilisSidebarView extends ItemView {
 
 		const products =
 			await this.plugin.contentService.getRecentProducts();
+
+		const plans =
+			await this.plugin.contentService.getRecentPrime();
 
 		const galleries =
 			await this.plugin.contentService.getRecentGalleries();
@@ -562,6 +590,140 @@ export class SentilisSidebarView extends ItemView {
 					status: item.status,
 					visibility: item.visibility,
 					meta: [item.kind, item.category],
+				});
+			});
+		}
+
+		if (
+			this.activeTab === 'prime'
+		) {
+			if (plans.length === 0) {
+				this.renderEmpty(
+					contentEl,
+					'crown',
+					this.plugin.t(
+						'sidebar.noPrime'
+					)
+				);
+			}
+
+			plans.forEach((item) => {
+				const itemEl =
+					contentEl.createDiv({
+						cls: 'sentilis-list-item',
+					});
+
+				itemEl.addEventListener(
+					'click',
+					() => {
+						new PrimeDetailModal(
+							this.app,
+							this.plugin,
+							item
+						).open();
+					}
+				);
+
+				itemEl.addEventListener(
+					'contextmenu',
+					(event) => {
+						event.preventDefault();
+
+						const menu =
+							new Menu();
+
+						menu.addItem(
+							(itemMenu) => {
+								itemMenu
+									.setTitle(
+										this.plugin.t(
+											'rowElement.showDetails'
+										)
+									)
+									.setIcon(
+										'info'
+									)
+									.onClick(
+										() => {
+											new PrimeDetailModal(
+												this.app,
+												this.plugin,
+												item
+											).open();
+										}
+									);
+							}
+						);
+
+						menu.addItem(
+							(itemMenu) => {
+								itemMenu
+									.setTitle(
+										this.plugin.t(
+											'rowElement.openLink'
+										)
+									)
+									.setIcon(
+										'external-link'
+									)
+									.onClick(
+										() => {
+											if (
+												item.url
+											) {
+												window.open(
+													item.url,
+													'_blank'
+												);
+											}
+										}
+									);
+							}
+						);
+
+						menu.addItem(
+							(itemMenu) => {
+								itemMenu
+									.setTitle(
+										this.plugin.t(
+											'rowElement.delete'
+										)
+									)
+									.setIcon(
+										'trash'
+									)
+									.setSection(
+										'danger'
+									)
+									.onClick(
+										() => {
+											this.confirmDelete(
+												item.name,
+												async () => {
+													await this.plugin.publishService.deletePrime(
+														item.id
+													);
+												}
+											);
+										}
+									);
+							}
+						);
+
+						menu.showAtMouseEvent(
+							event
+						);
+					}
+				);
+
+				this.renderListRow(itemEl, {
+					title: item.name,
+					status: item.status,
+					visibility: item.visibility,
+					meta: [
+						`${item.price} / ${item.interval}`,
+						item.category,
+					],
 				});
 			});
 		}
