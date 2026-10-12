@@ -133,21 +133,10 @@ export class SentilisSidebarView extends ItemView {
 		const currentProfile =
 			this.plugin.getCurrentProfile();
 
-		const TAB_LABELS = {
-			press: 'Press',
-			market: 'Market',
-			prime: 'Prime',
-			gallery: 'Gallery',
-			bio: 'Bio',
-		} as const;
-
-		const sectionLabel =
-			TAB_LABELS[this.activeTab];
-
 		contentEl.createEl('h2', {
 			text: currentProfile
-				? `Sentilis ${sectionLabel} (${currentProfile.username})`
-				: `Sentilis ${sectionLabel}`,
+				? `Sentilis (${currentProfile.username})`
+				: 'Sentilis',
 		});
 
 		if (

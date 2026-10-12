@@ -250,28 +250,20 @@ export class PublishModal extends Modal {
 			cls: 'modal-button-container sentilis-publish-footer',
 		});
 
-		const closeBtn = footer.createEl('button', { text: t('common.close') });
-		closeBtn.addEventListener('click', () => this.close());
+		// The public URL comes from the server after publishing: it carries
+		// the language and id besides the slug, so it can't be built here.
+		// Bio resolves it with a follow-up lookup that may fail, leaving ''.
+		if (this.state.phase === 'published' && this.state.url) {
+			const url = this.state.url;
 
-		// if (this.state.phase === 'published') {
-		// 	const url = this.state.url;
-		//
-		// 	const copyBtn = footer.createEl('button');
-		// 	setIcon(copyBtn.createSpan({ cls: 'sentilis-btn-icon' }), 'copy');
-		// 	copyBtn.createSpan({ text: t('common.copyLink') });
-		// 	copyBtn.addEventListener('click', () => {
-		// 		void navigator.clipboard.writeText(url).then(() => {
-		// 			new Notice(t('common.linkCopied'));
-		// 		});
-		// 	});
-		//
-		// 	const openBtn = footer.createEl('button');
-		// 	setIcon(openBtn.createSpan({ cls: 'sentilis-btn-icon' }), 'external-link');
-		// 	openBtn.createSpan({ text: t('common.openLink') });
-		// 	openBtn.addEventListener('click', () => {
-		// 		window.open(url, '_blank');
-		// 	});
-		// }
+			const openBtn = footer.createEl('button');
+			setIcon(openBtn.createSpan({ cls: 'sentilis-btn-icon' }), 'external-link');
+			openBtn.createSpan({ text: t('common.openLink') });
+			openBtn.setAttribute('title', url);
+			openBtn.addEventListener('click', () => {
+				window.open(url, '_blank');
+			});
+		}
 
 		const publishBtn = footer.createEl('button', { cls: 'mod-cta' });
 

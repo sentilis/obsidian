@@ -1,5 +1,6 @@
 import {
 	App,
+	Menu,
 	PluginSettingTab,
 	Setting,
 	setIcon,
@@ -11,9 +12,6 @@ import { SentilisProfile } from './auth/types';
 import { AddProfileModal } from './auth/add-modal';
 import { ConfirmModal } from './ui/confirm-modal';
 import { SENTILIS_VIEW_TYPE } from './events';
-
-const DEFAULT_PROFILE_KEY =
-	'defaultProfileId';
 
 export class SentilisSettingTab extends PluginSettingTab {
 	plugin: SentilisPluginInterface;
@@ -28,10 +26,10 @@ export class SentilisSettingTab extends PluginSettingTab {
 	}
 
 	private static readonly LOGIN_URL =
-		'https://sentilis.me/login?utm_source=obsidian&utm_medium=plugin&utm_campaign=settings&utm_content=login';
+		'https://sentilis.me/login?utm_source=obsidian&utm_medium=plugin&utm_campaign=settings&utm_content=login&next=/studio/settings/integrations/developer';
 
 	private static readonly SIGNUP_URL =
-		'https://sentilis.me/signup?utm_source=obsidian&utm_medium=plugin&utm_campaign=settings&utm_content=signup';
+		'https://sentilis.me/signup?utm_source=obsidian&utm_medium=plugin&utm_campaign=settings&utm_content=signup&next=/studio/settings/integrations/developer';
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const profiles =
@@ -57,108 +55,56 @@ export class SentilisSettingTab extends PluginSettingTab {
 							);
 						},
 					},
+				],
+			},
+			{
+				type: 'group',
+				cls: 'sentilis-profiles',
+				items: [
 					{
 						name: this.plugin.t(
-							'settings.defaultProfile'
+							'settings.profiles'
 						),
 						desc: this.plugin.t(
-							'settings.defaultProfileDesc'
+							'settings.profilesDesc'
 						),
-						// Nothing to pick from until a
-						// profile exists.
+						render: (setting) => {
+							this.renderProfilesHeader(
+								setting
+							);
+						},
+					},
+					...profiles.map(
+						(profile) => ({
+							name: profile.username,
+							render: (
+								setting: Setting
+							) => {
+								this.renderProfileRow(
+									setting,
+									profile
+								);
+							},
+						})
+					),
+					{
+						name: this.plugin.t(
+							'settings.noProfiles'
+						),
+						searchable: false,
 						visible: () =>
 							this.plugin.settings
-								.profiles.length >
+								.profiles.length ===
 							0,
-						control: {
-							type: 'dropdown',
-							key: DEFAULT_PROFILE_KEY,
-							options:
-								Object.fromEntries(
-									profiles.map(
-										(
-											profile
-										) => [
-											profile.id,
-											profile.username,
-										]
-									)
-								),
-							defaultValue: '',
+						render: (setting) => {
+							setting.settingEl.addClass(
+								'sentilis-profiles-empty'
+							);
 						},
 					},
 				],
 			},
-			{
-				type: 'list',
-				heading: this.plugin.t(
-					'settings.profiles'
-				),
-				addItem: {
-					name: this.plugin.t(
-						'addProfile.addNewToken'
-					),
-					action: () => {
-						this.openAddProfile();
-					},
-				},
-				onDelete: (index) => {
-					this.confirmDeleteProfile(
-						index
-					);
-				},
-				items: profiles.map(
-					(profile) => ({
-						name: profile.username,
-						render: (setting) => {
-							this.renderProfileRow(
-								setting,
-								profile
-							);
-						},
-					})
-				),
-			},
 		];
-	}
-
-	getControlValue(key: string): unknown {
-		if (key === DEFAULT_PROFILE_KEY) {
-			return (
-				this.plugin.settings
-					.defaultProfileId ?? ''
-			);
-		}
-
-		return super.getControlValue(key);
-	}
-
-	async setControlValue(
-		key: string,
-		value: unknown
-	): Promise<void> {
-		if (key !== DEFAULT_PROFILE_KEY) {
-			await super.setControlValue(
-				key,
-				value
-			);
-
-			return;
-		}
-
-		this.plugin.settings.defaultProfileId =
-			typeof value === 'string' &&
-			value !== ''
-				? value
-				: null;
-
-		await this.plugin.saveSettings();
-
-		// The active marker on each profile row
-		// is derived from this value.
-		this.update();
-
-		this.refreshViews();
 	}
 
 	private renderAccountLinks(
@@ -201,11 +147,43 @@ export class SentilisSettingTab extends PluginSettingTab {
 			});
 	}
 
+	private renderProfilesHeader(
+		setting: Setting
+	): void {
+		setting.settingEl.addClass(
+			'sentilis-profiles-header'
+		);
+
+		setting.addButton((button) => {
+			button
+				.setCta()
+				.setButtonText(
+					this.plugin.t(
+						'addProfile.addNewToken'
+					)
+				)
+				.onClick(() => {
+					this.openAddProfile();
+				});
+
+			// setButtonText replaces the button's
+			// contents, so the icon goes in after.
+			const iconEl =
+				button.buttonEl.createSpan({
+					cls: 'sentilis-button-icon',
+				});
+
+			setIcon(iconEl, 'plus');
+
+			button.buttonEl.prepend(iconEl);
+		});
+	}
+
 	private renderProfileRow(
 		setting: Setting,
 		profile: SentilisProfile
 	): void {
-		const isActive =
+		const isDefault =
 			profile.id ===
 			this.plugin.settings
 				.defaultProfileId;
@@ -214,33 +192,48 @@ export class SentilisSettingTab extends PluginSettingTab {
 			'sentilis-profile-setting'
 		);
 
+		setting.settingEl.toggleClass(
+			'is-default',
+			isDefault
+		);
+
 		const nameEl = setting.nameEl;
 
 		nameEl.empty();
 
-		const iconEl = nameEl.createSpan({
-			cls: isActive
-				? 'sentilis-profile-icon is-active'
-				: 'sentilis-profile-icon',
-			attr: {
-				'aria-label': isActive
-					? this.plugin.t(
-							'settings.active'
-						)
-					: '',
-				title: isActive
-					? this.plugin.t(
-							'settings.active'
-						)
-					: '',
-			},
-		});
+		// Behaves as a radio: picking a row
+		// makes it the default profile.
+		const radioEl = nameEl.createEl(
+			'button',
+			{
+				cls: 'sentilis-profile-radio clickable-icon',
+				attr: {
+					role: 'radio',
+					'aria-checked': String(
+						isDefault
+					),
+					'aria-label':
+						this.plugin.t(
+							'settings.setAsDefault'
+						),
+				},
+			}
+		);
 
 		setIcon(
-			iconEl,
-			isActive
-				? 'check-circle-2'
+			radioEl,
+			isDefault
+				? 'circle-dot'
 				: 'circle'
+		);
+
+		radioEl.addEventListener(
+			'click',
+			() => {
+				void this.setDefaultProfile(
+					profile
+				);
+			}
 		);
 
 		nameEl.createSpan({
@@ -248,20 +241,120 @@ export class SentilisSettingTab extends PluginSettingTab {
 			cls: 'sentilis-profile-username',
 		});
 
-		nameEl.createSpan({
-			text: ' - ',
-			cls: 'sentilis-profile-sep',
-		});
-
-		nameEl.createSpan({
-			text: `${profile.token.slice(
-				0,
-				8
-			)}…`,
-			cls: 'sentilis-profile-token',
-		});
+		if (isDefault) {
+			nameEl.createSpan({
+				text: this.plugin.t(
+					'settings.defaultBadge'
+				),
+				cls: 'sentilis-profile-badge',
+			});
+		}
 
 		setting.descEl.remove();
+
+		setting.addExtraButton((button) => {
+			button
+				.setIcon('more-vertical')
+				.setTooltip(
+					this.plugin.t(
+						'settings.profileActions'
+					)
+				)
+				.onClick(() => {
+					this.openProfileMenu(
+						button.extraSettingsEl,
+						profile,
+						isDefault
+					);
+				});
+		});
+	}
+
+	private openProfileMenu(
+		anchorEl: HTMLElement,
+		profile: SentilisProfile,
+		isDefault: boolean
+	): void {
+		const menu = new Menu();
+
+		menu.addItem((item) => {
+			item
+				.setTitle(
+					this.plugin.t(
+						'settings.setAsDefault'
+					)
+				)
+				.setChecked(isDefault)
+				.onClick(() => {
+					void this.setDefaultProfile(
+						profile
+					);
+				});
+		});
+
+		// Token preview, so profiles sharing a
+		// username can still be told apart.
+		menu.addItem((item) => {
+			item
+				.setTitle(
+					`${profile.token.slice(
+						0,
+						8
+					)}…`
+				)
+				.setIsLabel(true);
+		});
+
+		menu.addSeparator();
+
+		menu.addItem((item) => {
+			item
+				.setTitle(
+					this.plugin.t(
+						'settings.removeProfile'
+					)
+				)
+				.setIcon('trash-2')
+				.setWarning(true)
+				.onClick(() => {
+					this.confirmRemoveProfile(
+						profile
+					);
+				});
+		});
+
+		const rect =
+			anchorEl.getBoundingClientRect();
+
+		menu.showAtPosition(
+			{
+				x: rect.right,
+				y: rect.bottom,
+				left: true,
+			},
+			anchorEl.doc
+		);
+	}
+
+	private async setDefaultProfile(
+		profile: SentilisProfile
+	): Promise<void> {
+		if (
+			this.plugin.settings
+				.defaultProfileId ===
+			profile.id
+		) {
+			return;
+		}
+
+		this.plugin.settings.defaultProfileId =
+			profile.id;
+
+		await this.plugin.saveSettings();
+
+		this.update();
+
+		this.refreshViews();
 	}
 
 	private openAddProfile(): void {
@@ -274,24 +367,15 @@ export class SentilisSettingTab extends PluginSettingTab {
 		).open();
 	}
 
-	private confirmDeleteProfile(
-		index: number
+	private confirmRemoveProfile(
+		profile: SentilisProfile
 	): void {
-		const profile =
-			this.plugin.settings.profiles[
-				index
-			];
-
-		if (!profile) {
-			return;
-		}
-
 		new ConfirmModal(this.app, {
 			title: this.plugin.t(
 				'common.confirmDeleteTitle'
 			),
 			message: `${this.plugin.t(
-				'settings.deleteProfile'
+				'settings.removeProfile'
 			)}: ${profile.username}`,
 			confirmLabel: this.plugin.t(
 				'rowElement.delete'
@@ -319,6 +403,8 @@ export class SentilisSettingTab extends PluginSettingTab {
 				await this.plugin.saveSettings();
 
 				this.update();
+
+				this.refreshViews();
 			},
 		}).open();
 	}

@@ -56,37 +56,15 @@ export class BioDetailModal extends Modal {
 
 	private renderFooter(
 		parent: HTMLElement,
-		opts: { url?: string | null; id?: string | null },
+		opts: { url?: string | null },
 	) {
-		const { url, id } = opts;
+		const { url } = opts;
 
-		if (!url && !id) {
+		if (!url) {
 			return;
 		}
 
 		const footer = parent.createDiv({ cls: 'sentilis-modal-footer' });
-
-		if (id) {
-			const copyIdBtn = footer.createEl('button', {
-				cls: 'sentilis-action-pill',
-				attr: {
-					type: 'button',
-					'aria-label': this.plugin.t('common.copyId'),
-					title: this.plugin.t('common.copyId'),
-				},
-			});
-			const copyIdIcon = copyIdBtn.createSpan();
-			setIcon(copyIdIcon, 'hash');
-			copyIdBtn.createSpan({ text: this.plugin.t('common.copyId') });
-			copyIdBtn.addEventListener('click', (e) => {
-				e.stopPropagation();
-				e.preventDefault();
-				void this.copyToClipboard(
-					id,
-					this.plugin.t('common.idCopied'),
-				);
-			});
-		}
 
 		if (url) {
 			const copyLinkBtn = footer.createEl('button', {
@@ -268,6 +246,7 @@ export class BioDetailModal extends Modal {
 				const right = row.createDiv({ cls: 'sentilis-premium-row-right' });
 
 				if (variant.url) {
+					this.addCopyButton(right, variant.url);
 					const variantLink = right.createEl('a', {
 						href: variant.url,
 						cls: 'sentilis-inline-link',
@@ -281,14 +260,12 @@ export class BioDetailModal extends Modal {
 						e.stopPropagation();
 					});
 					setIcon(variantLink, 'external-link');
-					this.addCopyButton(right, variant.url);
 				}
 			});
 		}
 
 		this.renderFooter(contentEl, {
 			url: item.url,
-			id: item.id,
 		});
 	}
 

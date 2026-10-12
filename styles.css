@@ -14,44 +14,74 @@
 	height: 14px;
 }
 
-.sentilis-profile-setting .setting-item-name {
+/* -------------------------------- */
+/* Settings: profiles               */
+/* -------------------------------- */
+
+.sentilis-profiles-header .setting-item-name {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+}
+
+.sentilis-button-icon {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+
+	margin-right: var(--size-4-1);
+}
+
+.sentilis-button-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+.sentilis-profile-setting .setting-item-name {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
 
 	min-width: 0;
 }
 
-.sentilis-profile-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-
+.sentilis-profile-radio {
 	flex-shrink: 0;
+
+	padding: 0;
 
 	color: var(--text-faint);
 }
 
-.sentilis-profile-icon.is-active {
+.sentilis-profile-setting.is-default .sentilis-profile-radio {
 	color: #3ddc84;
 }
 
-.sentilis-profile-icon svg {
-	width: 14px;
-	height: 14px;
+.sentilis-profile-radio svg {
+	width: 18px;
+	height: 18px;
 }
 
 .sentilis-profile-username {
-	font-weight: 500;
+	overflow: hidden;
+
+	font-weight: var(--font-medium);
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
-.sentilis-profile-sep {
-	color: var(--text-faint);
+.sentilis-profile-badge {
+	flex-shrink: 0;
+
+	padding: 2px var(--size-4-2);
+	border-radius: var(--radius-s);
+
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+	color: var(--text-accent);
+
+	background-color: hsla(var(--interactive-accent-hsl), 0.15);
 }
 
-.sentilis-profile-token {
-	font-family: var(--font-monospace);
-	font-size: 12px;
+.sentilis-profiles-empty .setting-item-name {
 	color: var(--text-muted);
 }
 

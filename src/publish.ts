@@ -348,6 +348,15 @@ export class PublishService {
 				const { metadata } = result.main;
 				summary.push({ label: 'Name', value: metadata.name });
 				summary.push({ label: 'Kind', value: metadata.kind });
+				// Solo los productos físicos llevan SKU y código de barras.
+				if (metadata.kind === 'product') {
+					if (metadata.sku) {
+						summary.push({ label: 'SKU', value: metadata.sku });
+					}
+					if (metadata.barcode) {
+						summary.push({ label: 'Barcode', value: metadata.barcode });
+					}
+				}
 				summary.push({
 					label: 'Price',
 					value: `${metadata.price}${metadata.currency ? ' ' + metadata.currency : ''}`,

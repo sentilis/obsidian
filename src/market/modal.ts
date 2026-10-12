@@ -39,6 +39,18 @@ function formatCurrency(
 	return '';
 }
 
+function optionalText(
+	value: unknown
+): string | null {
+	if (typeof value !== 'string') {
+		return null;
+	}
+
+	const text = value.trim();
+
+	return text === '' ? null : text;
+}
+
 export class ProductDetailModal extends Modal {
 	plugin: SentilisPluginInterface;
 
@@ -75,55 +87,17 @@ export class ProductDetailModal extends Modal {
 		parent: HTMLElement,
 		opts: {
 			url?: string | null;
-			id?: string | null;
 		}
 	) {
-		const { url, id } = opts;
+		const { url } = opts;
 
-		if (!url && !id) {
+		if (!url) {
 			return;
 		}
 
 		const footer = parent.createDiv({
 			cls: 'sentilis-modal-footer',
 		});
-
-		if (id) {
-			const copyIdBtn = footer.createEl(
-				'button',
-				{
-					cls: 'sentilis-action-pill',
-					attr: {
-						type: 'button',
-						'aria-label':
-							this.plugin.t('common.copyId'),
-						title: this.plugin.t('common.copyId'),
-					},
-				}
-			);
-
-			const copyIdIcon =
-				copyIdBtn.createSpan();
-
-			setIcon(copyIdIcon, 'hash');
-
-			copyIdBtn.createSpan({
-				text: this.plugin.t('common.copyId'),
-			});
-
-			copyIdBtn.addEventListener(
-				'click',
-				(e) => {
-					e.stopPropagation();
-					e.preventDefault();
-
-					void this.copyToClipboard(
-						id,
-						this.plugin.t('common.idCopied')
-					);
-				}
-			);
-		}
 
 		if (url) {
 			const copyLinkBtn = footer.createEl(
@@ -265,6 +239,44 @@ export class ProductDetailModal extends Modal {
 			product.kind
 		);
 
+		// Only physical goods carry these. The SDK's
+		// list type doesn't declare them yet, so they
+		// are read defensively and shown when present.
+		if (product.kind === 'product') {
+			const physical = product as {
+				sku?: unknown;
+				barcode?: unknown;
+			};
+
+			const sku = optionalText(
+				physical.sku
+			);
+
+			if (sku) {
+				createMetaItem(
+					'tag',
+					this.plugin.t(
+						'productModal.sku'
+					),
+					sku
+				);
+			}
+
+			const barcode = optionalText(
+				physical.barcode
+			);
+
+			if (barcode) {
+				createMetaItem(
+					'barcode',
+					this.plugin.t(
+						'productModal.barcode'
+					),
+					barcode
+				);
+			}
+		}
+
 		if (product.category) {
 			createMetaItem(
 				'folder',
@@ -277,7 +289,6 @@ export class ProductDetailModal extends Modal {
 
 		this.renderFooter(contentEl, {
 			url: product.url,
-			id: product.id,
 		});
 	}
 

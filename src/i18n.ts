@@ -33,15 +33,21 @@ export const translations = {
 
 			profiles: 'Profiles',
 
-			defaultProfile:
-				'Default profile',
+			profilesDesc:
+				'Manage the profiles you use to publish.',
 
-			defaultProfileDesc:
-				'Select the default active profile',
+			noProfiles:
+				'No profiles yet. Add one with your API token.',
+
+			defaultBadge: 'Default',
+
+			setAsDefault: 'Set as default',
+
+			profileActions: 'Profile actions',
 
 			active: 'Active',
 
-			deleteProfile: 'Delete profile',
+			removeProfile: 'Remove profile',
 
 			account: 'Account',
 
@@ -241,6 +247,10 @@ export const translations = {
 
 			kind: 'Kind',
 
+			sku: 'SKU',
+
+			barcode: 'Barcode',
+
 			status: 'Status',
 
 			visibility: 'Visibility',
@@ -350,15 +360,21 @@ export const translations = {
 
 			profiles: 'Perfiles',
 
-			defaultProfile:
-				'Perfil predeterminado',
+			profilesDesc:
+				'Administra los perfiles que usas para publicar.',
 
-			defaultProfileDesc:
-				'Selecciona el perfil activo por defecto',
+			noProfiles:
+				'Aún no hay perfiles. Agrega uno con tu token de API.',
+
+			defaultBadge: 'Predeterminado',
+
+			setAsDefault: 'Establecer como predeterminado',
+
+			profileActions: 'Acciones del perfil',
 
 			active: 'Activo',
 
-			deleteProfile: 'Eliminar perfil',
+			removeProfile: 'Eliminar perfil',
 
 			account: 'Cuenta',
 
@@ -561,6 +577,10 @@ export const translations = {
 			slug: 'Slug',
 
 			kind: 'Tipo',
+
+			sku: 'SKU',
+
+			barcode: 'Código de barras',
 
 			status: 'Estado',
 
