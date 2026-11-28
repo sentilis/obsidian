@@ -17,7 +17,7 @@
 
 ## Description
 
-The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your vault. Built on the Sentilis SDK, [`@sentilis/sdk`](https://www.npmjs.com/package/@sentilis/sdk), it lets you author, validate, and publish **Press** articles, **Market** products, **Prime** membership plans, **Gallery** works, and **Bio** profiles from your Markdown notes — without ever leaving Obsidian.
+The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your vault. Built on the Sentilis SDK, [`@sentilis/sdk`](https://www.npmjs.com/package/@sentilis/sdk), it lets you author, validate, and publish **Notes** articles, **Market** products, **Prime** membership plans, **Gallery** works, and **Bio** profiles from your Markdown notes — without ever leaving Obsidian.
 
 > Looking for ready-made starting points? Browse the [Awesome Templates for Bio, Market & Press](https://sentilis.me/en/press/awesome-templates-bio-market-press-6a0b2e43550ca18de60a7d8a).
 
@@ -27,7 +27,7 @@ The **Sentilis Obsidian Plugin** brings the Sentilis platform directly into your
 
 ## Features
 
-- **Press, Market, Prime, Gallery, and Bio publishing** — push Markdown notes to Sentilis in one click.
+- **Notes, Market, Prime, Gallery, and Bio publishing** — push Markdown notes to Sentilis in one click.
 - **Multi-profile support** — switch between Sentilis accounts on the fly.
 - **Obsidian-native assets** — `![[embeds]]`, standard Markdown images, frontmatter covers, and file attachments resolve automatically.
 
@@ -57,7 +57,7 @@ Run the command:
 Sentilis: Open sidebar
 ```
 
-The sidebar lists your Press, Market, Gallery, and Bio entries for the active profile, with quick actions to view details, open the online URL, copy the link/ID, or delete an item.
+The sidebar lists your Notes, Market, Gallery, and Bio entries for the active profile, with quick actions to view details, open the online URL, copy the link/ID, or delete an item.
 
 ### 4. Publish Bio
 
@@ -84,14 +84,14 @@ Right-click the file and choose:
 Sentilis → Publish to Bio
 ```
 
-### 5. Publish Press
+### 5. Publish Notes
 
-Create a Markdown file with Sentilis frontmatter. Read [What is a Press?](https://about.sentilis.me/press?utm_source=obsidian&utm_medium=readme&utm_campaign=plugin-docs&utm_content=press-section) for the full schema.
+Create a Markdown file with Sentilis frontmatter. Read [What is Notes?](https://about.sentilis.me/press?utm_source=obsidian&utm_medium=readme&utm_campaign=plugin-docs&utm_content=press-section) for the full schema.
 
 ```md
 ---
-name: My First Press
-slug: my-first-press
+name: My First Note
+slug: my-first-note
 status: published
 visibility: public
 ---
@@ -104,8 +104,10 @@ visibility: public
 Right-click the file in the explorer and choose:
 
 ```text
-Sentilis → Publish to Press
+Sentilis → Publish to Notes
 ```
+
+> **Renamed in 5.0:** Press is now **Notes** (*Notas* in Spanish). The menu item, the sidebar tab and the API it talks to (`/api/v1/notes`) all follow; your saved profiles are untouched.
 
 ### 6. Publish Market
 

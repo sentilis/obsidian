@@ -1,6 +1,6 @@
 {
 	"name": "sentilis",
-	"version": "4.2.0",
+	"version": "5.0.0",
 	"description": "Publish content from your vault to the Sentilis platform.",
 	"main": "main.js",
 	"type": "module",
@@ -16,7 +16,7 @@
 		"obsidian-plugin",
 		"sentilis",
 		"publishing",
-		"press",
+		"notes",
 		"market",
 		"prime",
 		"gallery",
@@ -40,7 +40,7 @@
 		"typescript-eslint": "8.35.1"
 	},
 	"dependencies": {
-		"@sentilis/sdk": "^1.1.0",
+		"@sentilis/sdk": "^2.0.0",
 		"obsidian": "latest"
 	}
 }

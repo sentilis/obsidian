@@ -1,6 +1,6 @@
 import { RestClient } from '@sentilis/sdk';
 
-import { PressItem } from './press/types';
+import { NoteItem } from './notes/types';
 import { ProductItem } from './market/types';
 import { PrimeItem } from './prime/types';
 import { BioItem } from './bio/types';
@@ -14,12 +14,12 @@ export class ContentService {
 		this.plugin = plugin;
 	}
 
-	async getRecentPress(): Promise<PressItem[]> {
+	async getRecentNotes(): Promise<NoteItem[]> {
 		const profile = this.plugin.getCurrentProfile();
 		if (!profile) return [];
 
 		try {
-			const res = await new RestClient(profile.token).listPress({
+			const res = await new RestClient(profile.token).listNotes({
 				visibility: ['public', 'private', 'prime'],
 			});
 			return res.data;

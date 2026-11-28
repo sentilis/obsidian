@@ -7,7 +7,7 @@ import {
 
 import { RestClient } from '@sentilis/sdk';
 
-import { PressDetailItem } from './types';
+import { NoteDetailItem } from './types';
 
 import { SentilisPluginInterface } from '../plugin';
 
@@ -18,10 +18,10 @@ import {
 	visibilityIconClass,
 } from '../ui/status-icon';
 
-export class PressDetailModal extends Modal {
+export class NoteDetailModal extends Modal {
 	plugin: SentilisPluginInterface;
 
-	pressId: string;
+	noteId: string;
 
 	private async copyToClipboard(
 		value: string,
@@ -152,13 +152,13 @@ export class PressDetailModal extends Modal {
 	constructor(
 		app: App,
 		plugin: SentilisPluginInterface,
-		pressId: string
+		noteId: string
 	) {
 		super(app);
 
 		this.plugin = plugin;
 
-		this.pressId = pressId;
+		this.noteId = noteId;
 	}
 
 	async onOpen() {
@@ -184,7 +184,7 @@ export class PressDetailModal extends Modal {
 		if (!profile) {
 			new Notice(
 				this.plugin.t(
-					'pressDetail.noProfile'
+					'noteDetail.noProfile'
 				)
 			);
 
@@ -195,15 +195,15 @@ export class PressDetailModal extends Modal {
 
 		contentEl.createEl('p', {
 			text: this.plugin.t(
-				'pressDetail.loading'
+				'noteDetail.loading'
 			),
 		});
 
-		let item: PressDetailItem;
+		let item: NoteDetailItem;
 
 		try {
-			const res = await new RestClient(profile.token).getPress(
-				this.pressId
+			const res = await new RestClient(profile.token).getNote(
+				this.noteId
 			);
 			item = res.data;
 		} catch (error) {
@@ -212,7 +212,7 @@ export class PressDetailModal extends Modal {
 			contentEl.createEl('p', {
 				text:
 					(error as Error)?.message ||
-					this.plugin.t('pressDetail.failedLoad'),
+					this.plugin.t('noteDetail.failedLoad'),
 			});
 
 			return;
@@ -261,7 +261,7 @@ export class PressDetailModal extends Modal {
 
 		createMetaItem(
 			statusIconName(item.status),
-			this.plugin.t('pressDetail.status'),
+			this.plugin.t('noteDetail.status'),
 			item.status || '-'
 		);
 
@@ -270,7 +270,7 @@ export class PressDetailModal extends Modal {
 			// necesita otra señal: es la que se abre con un enlace.
 			item.hasPassword ? 'key' : visibilityIconName(item.visibility),
 			this.plugin.t(
-				'pressDetail.visibility'
+				'noteDetail.visibility'
 			),
 			item.visibility || '-'
 		);
@@ -278,7 +278,7 @@ export class PressDetailModal extends Modal {
 		createMetaItem(
 			'folder',
 			this.plugin.t(
-				'pressDetail.category'
+				'noteDetail.category'
 			),
 			item.category || '-'
 		);
@@ -298,7 +298,7 @@ export class PressDetailModal extends Modal {
 
 			childrenHeader.createEl('h2', {
 				text: this.plugin.t(
-					'pressDetail.children'
+					'noteDetail.children'
 				),
 			});
 
@@ -388,10 +388,10 @@ export class PressDetailModal extends Modal {
 							attr: {
 								'aria-label':
 									this.plugin.t(
-										'pressDetail.openUrl'
+										'noteDetail.openUrl'
 									),
 								title: this.plugin.t(
-									'pressDetail.openUrl'
+									'noteDetail.openUrl'
 								),
 							},
 						});

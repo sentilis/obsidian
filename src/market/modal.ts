@@ -216,11 +216,13 @@ export class ProductDetailModal extends Modal {
 		);
 
 		createMetaItem(
-			'globe',
+			'store',
 			this.plugin.t(
-				'productModal.visibility'
+				'productModal.sellInMarket'
 			),
-			product.visibility || '-'
+			this.plugin.t(
+				product.sellInMarket ? 'common.yes' : 'common.no'
+			)
 		);
 
 		createMetaItem(

@@ -9,7 +9,7 @@ import { SENTILIS_VIEW_TYPE, SENTILIS_EVENTS } from './events';
 
 import { SentilisPluginInterface } from './plugin';
 
-import { PressDetailModal } from './press/modal';
+import { NoteDetailModal } from './notes/modal';
 
 import { ProductDetailModal } from './market/modal';
 import { PrimeDetailModal } from './prime/modal';
@@ -30,11 +30,11 @@ export class SentilisSidebarView extends ItemView {
 	plugin: SentilisPluginInterface;
 
 	activeTab:
-		| 'press'
+		| 'notes'
 		| 'market'
 		| 'prime'
 		| 'gallery'
-		| 'bio' = 'press';
+		| 'bio' = 'notes';
 
 	private renderVersion = 0;
 
@@ -67,7 +67,7 @@ export class SentilisSidebarView extends ItemView {
 	async onOpen() {
 		this.registerEvent(
 			this.app.workspace.on(
-				SENTILIS_EVENTS.PRESS_PUBLISHED as never,
+				SENTILIS_EVENTS.CONTENT_PUBLISHED as never,
 				() => {
 					void this.render();
 				}
@@ -156,13 +156,13 @@ export class SentilisSidebarView extends ItemView {
 				cls: 'sentilis-tabs',
 			});
 
-		const pressTab =
+		const notesTab =
 			tabsEl.createDiv({
-				text: 'Press',
+				text: 'Notes',
 
 				cls: `sentilis-tab ${
 					this.activeTab ===
-					'press'
+					'notes'
 						? 'is-active'
 						: ''
 				}`,
@@ -216,11 +216,11 @@ export class SentilisSidebarView extends ItemView {
 				}`,
 			});
 
-		pressTab.addEventListener(
+		notesTab.addEventListener(
 			'click',
 			() => {
 				this.activeTab =
-					'press';
+					'notes';
 
 				void this.render();
 			}
@@ -298,8 +298,8 @@ export class SentilisSidebarView extends ItemView {
 			'loader-2'
 		);
 
-		const press =
-			await this.plugin.contentService.getRecentPress();
+		const notes =
+			await this.plugin.contentService.getRecentNotes();
 
 		const products =
 			await this.plugin.contentService.getRecentProducts();
@@ -320,19 +320,19 @@ export class SentilisSidebarView extends ItemView {
 		loadingEl.remove();
 
 		if (
-			this.activeTab === 'press'
+			this.activeTab === 'notes'
 		) {
-			if (press.length === 0) {
+			if (notes.length === 0) {
 				this.renderEmpty(
 					contentEl,
 					'megaphone',
 					this.plugin.t(
-						'sidebar.noPress'
+						'sidebar.noNotes'
 					)
 				);
 			}
 
-			press.forEach((item) => {
+			notes.forEach((item) => {
 				const itemEl =
 					contentEl.createDiv({
 						cls: 'sentilis-list-item',
@@ -341,7 +341,7 @@ export class SentilisSidebarView extends ItemView {
 				itemEl.addEventListener(
 					'click',
 					() => {
-						new PressDetailModal(
+						new NoteDetailModal(
 							this.app,
 							this.plugin,
 							item.id
@@ -370,7 +370,7 @@ export class SentilisSidebarView extends ItemView {
 									)
 									.onClick(
 										() => {
-											new PressDetailModal(
+											new NoteDetailModal(
 												this.app,
 												this.plugin,
 												item.id
@@ -425,7 +425,7 @@ export class SentilisSidebarView extends ItemView {
 											this.confirmDelete(
 												item.name,
 												async () => {
-													await this.plugin.publishService.deletePress(
+													await this.plugin.publishService.deleteNote(
 														item.id
 													);
 												}
@@ -577,7 +577,10 @@ export class SentilisSidebarView extends ItemView {
 				this.renderListRow(itemEl, {
 					title: item.name,
 					status: item.status,
-					visibility: item.visibility,
+					// SDK 2.0: un producto ya no tiene `visibility`, sino si la
+					// tienda lo vende. Fuera de la tienda es lo que antes era
+					// `private`, así que reusa ese icono.
+					visibility: item.sellInMarket ? 'public' : 'private',
 					meta: [item.kind, item.category],
 				});
 			});

@@ -32,7 +32,7 @@ export default tseslint.config(
 				{
 					brands: [
 						"Sentilis",
-						"Press",
+						"Notes",
 						"Market",
 						"iOS",
 						"iPadOS",

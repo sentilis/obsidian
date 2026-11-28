@@ -15,6 +15,8 @@ export const translations = {
 			openLink: 'Open link',
 			copyId: 'Copy ID',
 			idCopied: 'ID copied',
+			yes: 'Yes',
+			no: 'No',
 		},
 
 		settings: {
@@ -78,7 +80,7 @@ export const translations = {
 		},
 
 		dryRun: {
-			pressLabel: 'Dry run for Press',
+			notesLabel: 'Dry run for Notes',
 			marketLabel:
 				'Dry run for Market',
 			allGood:
@@ -113,9 +115,9 @@ export const translations = {
 				'Only markdown files can be published',
 
 			validationSuccess:
-				'Press validation successful',
+				'Note validation successful',
 
-			press: 'Publish to Press',
+			notes: 'Publish to Notes',
 
 			market: 'Publish to Market',
 
@@ -142,8 +144,8 @@ export const translations = {
 			deleteFailed:
 				'Delete failed',
 
-			pressDeleted:
-				'Press deleted successfully',
+			noteDeleted:
+				'Note deleted successfully',
 
 			marketDeleted:
 				'Product deleted successfully',
@@ -162,7 +164,7 @@ export const translations = {
 		},
 
 		sidebar: {
-			noPress: 'No press yet',
+			noNotes: 'No notes yet',
 
 			noProducts: 'No products yet',
 
@@ -173,8 +175,8 @@ export const translations = {
 
 			noPrime: 'No prime plans yet',
 
-			recentPress:
-				'Recent Press',
+			recentNotes:
+				'Recent Notes',
 
 			recentMarket:
 				'Recent Market',
@@ -253,7 +255,7 @@ export const translations = {
 
 			status: 'Status',
 
-			visibility: 'Visibility',
+			sellInMarket: 'Sold in Market',
 
 			price: 'Price',
 
@@ -277,7 +279,7 @@ export const translations = {
 				'Delete',
 		},
 
-		pressDetail: {
+		noteDetail: {
 			loading: 'Loading...',
 
 			noProfile:
@@ -342,6 +344,8 @@ export const translations = {
 			openLink: 'Abrir enlace',
 			copyId: 'Copiar ID',
 			idCopied: 'ID copiado',
+			yes: 'Sí',
+			no: 'No',
 		},
 
 		settings: {
@@ -406,8 +410,8 @@ export const translations = {
 		},
 
 		dryRun: {
-			pressLabel:
-				'Dry run para Press',
+			notesLabel:
+				'Dry run para Notas',
 			marketLabel:
 				'Dry run para Market',
 			allGood:
@@ -444,7 +448,7 @@ export const translations = {
 			validationSuccess:
 				'Validación exitosa',
 
-			press: 'Publicar en Press',
+			notes: 'Publicar en Notas',
 
 			market: 'Publicar en Market',
 
@@ -470,8 +474,8 @@ export const translations = {
 			deleteFailed:
 				'Error al eliminar',
 
-			pressDeleted:
-				'Press eliminado correctamente',
+			noteDeleted:
+				'Nota eliminada correctamente',
 
 			marketDeleted:
 				'Producto eliminado correctamente',
@@ -492,7 +496,7 @@ export const translations = {
 		sidebar: {
 			open: 'Abrir Barra Lateral',
 
-			noPress: 'Sin publicaciones',
+			noNotes: 'Sin notas',
 
 			noProducts: 'Sin productos',
 
@@ -503,8 +507,8 @@ export const translations = {
 
 			noPrime: 'Sin planes Prime',
 
-			recentPress:
-				'Publicaciones recientes',
+			recentNotes:
+				'Notas recientes',
 
 			recentMarket:
 				'Productos recientes',
@@ -584,7 +588,7 @@ export const translations = {
 
 			status: 'Estado',
 
-			visibility: 'Visibilidad',
+			sellInMarket: 'Se vende en Market',
 
 			price: 'Precio',
 
@@ -608,7 +612,7 @@ export const translations = {
 				'Eliminar',
 		},
 
-		pressDetail: {
+		noteDetail: {
 			loading: 'Cargando...',
 
 			noProfile:

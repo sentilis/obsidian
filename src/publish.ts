@@ -12,9 +12,9 @@ import {
 } from '@sentilis/sdk';
 
 import {
-	createPress,
-	publishPress,
-} from '@sentilis/sdk/press';
+	createNote,
+	publishNote,
+} from '@sentilis/sdk/notes';
 
 import {
 	createProduct,
@@ -46,7 +46,7 @@ export interface DryRunIssue {
 
 export interface DryRunReport {
 	target: string;
-	kind: 'press' | 'market' | 'bio' | 'gallery' | 'prime';
+	kind: 'notes' | 'market' | 'bio' | 'gallery' | 'prime';
 	summary: Array<{
 		label: string;
 		value: string;
@@ -97,17 +97,17 @@ export class PublishService {
 		return profile;
 	}
 
-	// ---------- Press ----------
+	// ---------- Notes ----------
 
-	async publishPressFile(file: TFile): Promise<PublishResult> {
-		return this.publishPressPath(file.path);
+	async publishNoteFile(file: TFile): Promise<PublishResult> {
+		return this.publishNotePath(file.path);
 	}
 
-	async publishPressFolder(folder: TFolder): Promise<PublishResult> {
-		return this.publishPressPath(folder.path);
+	async publishNoteFolder(folder: TFolder): Promise<PublishResult> {
+		return this.publishNotePath(folder.path);
 	}
 
-	private async publishPressPath(path: string): Promise<PublishResult> {
+	private async publishNotePath(path: string): Promise<PublishResult> {
 		if (this.plugin.networkService.getStatus()) {
 			return { ok: false, error: this.plugin.t('publish.offline') };
 		}
@@ -117,13 +117,13 @@ export class PublishService {
 		}
 
 		try {
-			const result = await createPress(this.fs, path);
-			const response = await publishPress(
+			const result = await createNote(this.fs, path);
+			const response = await publishNote(
 				new RestClient(profile.token),
 				this.fs,
 				result,
 			);
-			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 			return { ok: true, url: response.data.url };
 		} catch (error) {
 			console.error('[Sentilis] publish failed:', error);
@@ -131,8 +131,8 @@ export class PublishService {
 		}
 	}
 
-	async dryRunPress(target: TFile | TFolder): Promise<DryRunReport> {
-		return this.dryRun('press', target);
+	async dryRunNote(target: TFile | TFolder): Promise<DryRunReport> {
+		return this.dryRun('notes', target);
 	}
 
 	// ---------- Market ----------
@@ -161,7 +161,7 @@ export class PublishService {
 				this.fs,
 				result,
 			);
-			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 			return { ok: true, url: response.data.url };
 		} catch (error) {
 			console.error('[Sentilis] publish failed:', error);
@@ -196,7 +196,7 @@ export class PublishService {
 			const result = await createBio(this.fs, path);
 			const client = new RestClient(profile.token);
 			const response = await publishBio(client, this.fs, result);
-			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 
 			let url = '';
 			try {
@@ -242,7 +242,7 @@ export class PublishService {
 				this.fs,
 				result,
 			);
-			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 			return { ok: true, url: response.data.url };
 		} catch (error) {
 			console.error('[Sentilis] publish failed:', error);
@@ -280,7 +280,7 @@ export class PublishService {
 				this.fs,
 				result,
 			);
-			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+			this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 			// Publicar sale bien aunque Stripe no acepte el plan; sin este aviso
 			// el creador esperaría suscriptores que no pueden llegar.
 			if (response.data.billingError) {
@@ -300,7 +300,7 @@ export class PublishService {
 	// ---------- Dry run ----------
 
 	private async dryRun(
-		kind: 'press' | 'market' | 'bio' | 'gallery' | 'prime',
+		kind: 'notes' | 'market' | 'bio' | 'gallery' | 'prime',
 		target: TFile | TFolder,
 	): Promise<DryRunReport> {
 		const path = this.targetPath(target);
@@ -308,8 +308,8 @@ export class PublishService {
 		const summary: DryRunReport['summary'] = [];
 
 		try {
-			if (kind === 'press') {
-				const result = await createPress(this.fs, path, {
+			if (kind === 'notes') {
+				const result = await createNote(this.fs, path, {
 					collectErrors: true,
 				});
 				const { metadata } = result.main;
@@ -362,7 +362,7 @@ export class PublishService {
 					value: `${metadata.price}${metadata.currency ? ' ' + metadata.currency : ''}`,
 				});
 				summary.push({ label: 'Status', value: metadata.status });
-				summary.push({ label: 'Visibility', value: metadata.visibility });
+				summary.push({ label: 'Sold in Market', value: metadata.market ? 'Yes' : 'No' });
 				if (metadata.cover) {
 					summary.push({ label: 'Cover', value: metadata.cover });
 				}
@@ -462,19 +462,19 @@ export class PublishService {
 
 	// ---------- Delete ----------
 
-	async deletePress(id: string): Promise<boolean> {
+	async deleteNote(id: string): Promise<boolean> {
 		const profile = this.requireProfile();
 		if (!profile) return false;
 		try {
-			await new RestClient(profile.token).removePress(id);
+			await new RestClient(profile.token).removeNote(id);
 		} catch (error) {
 			new Notice(
 				`${this.plugin.t('publish.deleteFailed')}: ${(error as Error)?.message}`,
 			);
 			return false;
 		}
-		new Notice(this.plugin.t('publish.pressDeleted'));
-		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		new Notice(this.plugin.t('publish.noteDeleted'));
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 		return true;
 	}
 
@@ -490,7 +490,7 @@ export class PublishService {
 			return false;
 		}
 		new Notice(this.plugin.t('publish.marketDeleted'));
-		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 		return true;
 	}
 
@@ -506,7 +506,7 @@ export class PublishService {
 			return false;
 		}
 		new Notice(this.plugin.t('publish.galleryDeleted'));
-		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 		return true;
 	}
 
@@ -523,7 +523,7 @@ export class PublishService {
 		}
 		// Retirar no es cancelar: quien ya paga sigue pagando.
 		new Notice(this.plugin.t('publish.primeDeleted'));
-		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 		return true;
 	}
 
@@ -539,7 +539,7 @@ export class PublishService {
 			return false;
 		}
 		new Notice(this.plugin.t('publish.bioDeleted'));
-		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.PRESS_PUBLISHED);
+		this.plugin.app.workspace.trigger(SENTILIS_EVENTS.CONTENT_PUBLISHED);
 		return true;
 	}
 }
