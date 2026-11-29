@@ -29,6 +29,9 @@ export function visibilityIconName(
 			return 'globe';
 		case 'private':
 			return 'lock';
+		case 'unlisted':
+			// Una nota que se abre con su enlace, fuera de las listas.
+			return 'link';
 		case 'prime':
 			return 'crown';
 		default:

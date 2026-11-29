@@ -92,7 +92,6 @@ Create a Markdown file with Sentilis frontmatter. Read [What is Notes?](https://
 ---
 name: My First Note
 slug: my-first-note
-status: published
 visibility: public
 ---
 
@@ -106,6 +105,8 @@ Right-click the file in the explorer and choose:
 ```text
 Sentilis → Publish to Notes
 ```
+
+> **Who sees it:** notes have no `status`, only `visibility`: `private` (the default: only you), `unlisted` (anyone with the link; not on your page or in search engines), `public` (published on your page) or `prime` (your Prime subscribers). An optional `password:` works with `unlisted` or `public`. An old `status: draft` still keeps the note private, with a warning.
 
 > **Renamed in 5.0:** Press is now **Notes** (*Notas* in Spanish). The menu item, the sidebar tab and the API it talks to (`/api/v1/notes`) all follow; your saved profiles are untouched.
 

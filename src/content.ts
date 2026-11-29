@@ -19,8 +19,9 @@ export class ContentService {
 		if (!profile) return [];
 
 		try {
+			// Las notas no tienen estado: solo quién las ve.
 			const res = await new RestClient(profile.token).listNotes({
-				visibility: ['public', 'private', 'prime'],
+				visibility: ['private', 'unlisted', 'public', 'prime'],
 			});
 			return res.data;
 		} catch (error) {

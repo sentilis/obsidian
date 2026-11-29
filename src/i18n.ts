@@ -288,8 +288,6 @@ export const translations = {
 			failedLoad:
 				'Failed to load detail',
 
-			status: 'Status',
-
 			visibility: 'Visibility',
 
 			category: 'Category',
@@ -620,8 +618,6 @@ export const translations = {
 
 			failedLoad:
 				'Error al cargar detalle',
-
-			status: 'Estado',
 
 			visibility: 'Visibilidad',
 

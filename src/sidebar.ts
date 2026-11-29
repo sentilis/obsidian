@@ -441,9 +441,9 @@ export class SentilisSidebarView extends ItemView {
 					}
 				);
 
+				// Una nota no tiene estado: solo quién la ve.
 				this.renderListRow(itemEl, {
 					title: item.name,
-					status: item.status,
 					visibility: item.visibility,
 					meta: [item.category],
 				});

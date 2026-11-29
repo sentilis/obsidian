@@ -12,8 +12,6 @@ import { NoteDetailItem } from './types';
 import { SentilisPluginInterface } from '../plugin';
 
 import {
-	statusIconName,
-	statusIconClass,
 	visibilityIconName,
 	visibilityIconClass,
 } from '../ui/status-icon';
@@ -260,14 +258,8 @@ export class NoteDetailModal extends Modal {
 		};
 
 		createMetaItem(
-			statusIconName(item.status),
-			this.plugin.t('noteDetail.status'),
-			item.status || '-'
-		);
-
-		createMetaItem(
-			// `private` ya lleva candado, así que una privada con contraseña
-			// necesita otra señal: es la que se abre con un enlace.
+			// Una nota no tiene estado: solo quién la ve. La llave dice que,
+			// además, pide contraseña.
 			item.hasPassword ? 'key' : visibilityIconName(item.visibility),
 			this.plugin.t(
 				'noteDetail.visibility'
@@ -321,25 +313,6 @@ export class NoteDetailModal extends Modal {
 				const left = row.createDiv({
 					cls: 'sentilis-premium-row-left',
 				});
-
-				const childStatusIcon =
-					left.createSpan({
-						cls: statusIconClass(
-							child.status
-						),
-						attr: {
-							'aria-label':
-								child.status ||
-								'unknown',
-							title:
-								child.status || '',
-						},
-					});
-
-				setIcon(
-					childStatusIcon,
-					statusIconName(child.status)
-				);
 
 				if (child.visibility) {
 					const childVisIcon =

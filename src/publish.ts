@@ -315,7 +315,6 @@ export class PublishService {
 				const { metadata } = result.main;
 				summary.push({ label: 'Name', value: metadata.name });
 				summary.push({ label: 'Slug', value: metadata.slug });
-				summary.push({ label: 'Status', value: metadata.status });
 				summary.push({ label: 'Visibility', value: metadata.visibility });
 				if (metadata.password) {
 					// La contraseña no se enseña: lo que importa antes de
